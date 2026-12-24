@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" width="100%" alt="signalprobe research project cover" />
+</p>
+
 # signalprobe
 
 **A small HTTP health-check CLI built for automation.**
