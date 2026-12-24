@@ -1,0 +1,67 @@
+$ node bin/signalprobe.mjs targets.json --rounds 3 --interval-ms 100 --json
+{
+  "schema": 1,
+  "started": "2026-12-24T13:28:39.580Z",
+  "finished": "2026-12-24T13:28:39.802Z",
+  "rounds": 3,
+  "intervalMs": 100,
+  "elapsedMs": 221,
+  "results": [
+    {
+      "name": "local demo",
+      "samples": 3,
+      "successes": 3,
+      "failures": 0,
+      "availability": 1,
+      "successfulLatencyMs": {
+        "p50": 4,
+        "p95": 83,
+        "p99": 83
+      },
+      "longestFailureRun": 0,
+      "errorBudget": {
+        "allowedFailures": 0,
+        "remainingFailures": 0
+      },
+      "objectives": {
+        "availability": 0.99,
+        "p95Ms": null,
+        "availabilityPassed": true,
+        "latencyPassed": null
+      },
+      "passed": true,
+      "observations": [
+        {
+          "round": 1,
+          "offsetMs": 0,
+          "name": "local demo",
+          "ok": true,
+          "status": 200,
+          "ms": 83,
+          "attempt": 1
+        },
+        {
+          "round": 2,
+          "offsetMs": 105,
+          "name": "local demo",
+          "ok": true,
+          "status": 200,
+          "ms": 3,
+          "attempt": 1
+        },
+        {
+          "round": 3,
+          "offsetMs": 215,
+          "name": "local demo",
+          "ok": true,
+          "status": 200,
+          "ms": 4,
+          "attempt": 1
+        }
+      ]
+    }
+  ],
+  "ok": true
+}
+
+Exit code: 0
