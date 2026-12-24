@@ -1,0 +1,33 @@
+# signalprobe
+
+**A small HTTP health-check CLI built for automation.**
+
+![Node](https://img.shields.io/badge/node-%3E%3D20-141820) ![License](https://img.shields.io/badge/license-MIT-141820)
+
+Check multiple HTTP endpoints with bounded concurrency, configurable timeouts and retries, ordered JSON results, and meaningful exit codes. No runtime dependencies.
+
+## Quick start
+
+```sh
+git clone https://github.com/begovicy/signalprobe.git
+cd signalprobe
+node bin/signalprobe.mjs examples/targets.json --json
+```
+
+Use a JSON array of named HTTP(S) targets. Only probe services you are authorized to monitor.
+
+```json
+[{"name":"API","url":"http://localhost:3000/health"}]
+```
+
+Flags: `--timeout` in milliseconds (default 3000); `--retries` (0–5); `--concurrency` (1–32); `--json`. Success means HTTP 2xx. Redirects are not followed. Latency measures response headers, not body download. Retries are immediate. Exit codes: 0 all healthy, 1 any failed, 2 invalid config.
+
+## Development
+
+```sh
+npm test
+```
+
+Tests use a local HTTP server; no external network required. MIT licensed. Issues and pull requests welcome.
+
+CI template: copy `ci/github-actions.yml` to `.github/workflows/ci.yml` to enable GitHub Actions.

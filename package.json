@@ -1,0 +1,22 @@
+{
+  "name": "@begovicy/signalprobe",
+  "version": "0.1.0",
+  "description": "Dependency-free HTTP health checks for services and CI.",
+  "type": "module",
+  "bin": {
+    "signalprobe": "bin/signalprobe.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}
