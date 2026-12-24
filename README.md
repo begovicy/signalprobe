@@ -49,3 +49,7 @@ The report contains sampled availability, error budgets, longest failure runs, a
 ## Example output
 
 [Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
+
+### Additional analysis
+
+Window reports now include failureEpisodes, recoveredEpisodes, trailingFailures and worstFailureEpisode (one-based inclusive sample indices; earliest tie wins). A recovered episode is followed by a successful observed sample, not proof of continuous uptime.

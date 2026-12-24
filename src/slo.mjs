@@ -21,11 +21,19 @@ export function summarizeWindow(samples,{availability=0.99,p95Ms=null}={}){
   const p95=percentile(success.map(s=>s.ms),.95);
   const availabilityPassed=failures<=allowed;
   const latencyPassed=p95Ms===null?null:p95!==null&&p95<=p95Ms;
-  let longestFailureRun=0,run=0;
-  for(const s of samples){run=s.ok?0:run+1;longestFailureRun=Math.max(run,longestFailureRun);}
+  let longestFailureRun=0,run=0,failureEpisodes=0,recoveredEpisodes=0,worstFailureEpisode=null;
+  const finish=(lastSample,recovered)=>{
+    const episode={firstSample:lastSample-run+1,lastSample,count:run,recovered};
+    if(!worstFailureEpisode||run>worstFailureEpisode.count)worstFailureEpisode=episode;
+  };
+  for(let i=0;i<samples.length;i++){
+    if(samples[i].ok){if(run){finish(i,true);recoveredEpisodes++;run=0;}}
+    else {if(!run)failureEpisodes++;run++;longestFailureRun=Math.max(run,longestFailureRun);}
+  }
+  if(run)finish(samples.length,false);
   return {samples:samples.length,successes:success.length,failures,availability:fraction,
     successfulLatencyMs:{p50:percentile(success.map(s=>s.ms),.5),p95,p99:percentile(success.map(s=>s.ms),.99)},
-    longestFailureRun,errorBudget:{allowedFailures:allowed,remainingFailures:allowed-failures},
+    longestFailureRun,failureEpisodes,recoveredEpisodes,trailingFailures:run,worstFailureEpisode,errorBudget:{allowedFailures:allowed,remainingFailures:allowed-failures},
     objectives:{availability,p95Ms,availabilityPassed,latencyPassed},
     passed:availabilityPassed&&(latencyPassed!==false)};
 }

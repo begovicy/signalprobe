@@ -42,3 +42,16 @@ test('invalid observation bounds rejected before network',async()=>{
   await assert.rejects(observe([{name:'x',url:'http://127.0.0.1:1'}],{rounds:1001}));
   await assert.rejects(observe([{name:'x',url:'http://127.0.0.1:1'},{name:'x',url:'http://127.0.0.1:1'}],{rounds:1}));
 });
+
+
+test('failure episodes report recovery without inventing observations',()=>{
+ const samples=[true,false,false,true,false,false,false].map((ok,i)=>({ok,ms:10+i}));
+ const r=summarizeWindow(samples,{availability:.5});
+ assert.equal(r.failureEpisodes,2);
+ assert.equal(r.recoveredEpisodes,1);
+ assert.equal(r.trailingFailures,3);
+ assert.equal(r.longestFailureRun,3);
+ assert.deepEqual(r.worstFailureEpisode,{firstSample:5,lastSample:7,count:3,recovered:false});
+ const clean=summarizeWindow([{ok:true,ms:2}]);
+ assert.equal(clean.failureEpisodes,0);assert.equal(clean.worstFailureEpisode,null);
+});
