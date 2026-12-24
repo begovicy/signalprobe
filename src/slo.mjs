@@ -1,0 +1,51 @@
+import {probeAll} from './probe.mjs';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {performance} from 'node:perf_hooks';
+
+function percentile(values,q){
+  if(!values.length)return null;
+  const sorted=[...values].sort((a,b)=>a-b);
+  return sorted[Math.max(0,Math.ceil(q*sorted.length)-1)];
+}
+function bounded(value,min,max,label){
+  if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max)throw new TypeError('Invalid '+label);
+}
+export function summarizeWindow(samples,{availability=0.99,p95Ms=null}={}){
+  bounded(availability,0,1,'availability');
+  if(p95Ms!==null)bounded(p95Ms,0,120000,'p95Ms');
+  if(!Array.isArray(samples)||samples.length===0||samples.some(s=>typeof s?.ok!=='boolean'||typeof s.ms!=='number'||!Number.isFinite(s.ms)||s.ms<0))throw new TypeError('Invalid samples');
+  const success=samples.filter(s=>s.ok);
+  const fraction=success.length/samples.length;
+  const allowed=Math.floor((1-availability)*samples.length+1e-10);
+  const failures=samples.length-success.length;
+  const p95=percentile(success.map(s=>s.ms),.95);
+  const availabilityPassed=failures<=allowed;
+  const latencyPassed=p95Ms===null?null:p95!==null&&p95<=p95Ms;
+  let longestFailureRun=0,run=0;
+  for(const s of samples){run=s.ok?0:run+1;longestFailureRun=Math.max(run,longestFailureRun);}
+  return {samples:samples.length,successes:success.length,failures,availability:fraction,
+    successfulLatencyMs:{p50:percentile(success.map(s=>s.ms),.5),p95,p99:percentile(success.map(s=>s.ms),.99)},
+    longestFailureRun,errorBudget:{allowedFailures:allowed,remainingFailures:allowed-failures},
+    objectives:{availability,p95Ms,availabilityPassed,latencyPassed},
+    passed:availabilityPassed&&(latencyPassed!==false)};
+}
+export async function observe(targets,{rounds=10,intervalMs=1000,availability=.99,p95Ms=null,...options}={}){
+  if(!Number.isInteger(rounds)||rounds<1||rounds>1000)throw new TypeError('Invalid rounds');
+  if(!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000)throw new TypeError('Invalid interval');
+  if(!Array.isArray(targets)||!targets.length||targets.length*rounds>10000)throw new TypeError('Maximum 10000 target-rounds');
+  bounded(availability,0,1,'availability');
+  if(p95Ms!==null)bounded(p95Ms,0,120000,'p95Ms');
+  const names=new Set();
+  for(const t of targets){if(typeof t?.name!=='string'||!t.name.trim()||names.has(t.name))throw new TypeError('Target names must be unique');names.add(t.name);}
+  const started=new Date().toISOString(),clock=performance.now();
+  const histories=targets.map(()=>[]);
+  for(let i=0;i<rounds;i++){
+    if(i>0){const wait=intervalMs*i-(performance.now()-clock);if(wait>0)await sleep(wait);}
+    const offsetMs=Math.round(performance.now()-clock);
+    const batch=await probeAll(targets,options);
+    batch.results.forEach((r,j)=>histories[j].push({round:i+1,offsetMs,...r}));
+  }
+  const results=targets.map((t,i)=>({name:t.name,...summarizeWindow(histories[i],{availability,p95Ms}),observations:histories[i]}));
+  return {schema:1,started,finished:new Date().toISOString(),rounds,intervalMs,
+    elapsedMs:Math.round(performance.now()-clock),results,ok:results.every(r=>r.passed)};
+}

@@ -35,3 +35,13 @@ CI template: copy `ci/github-actions.yml` to `.github/workflows/ci.yml` to enabl
 ## Source and security
 
 The source code, tests and MIT license are publicly available in this repository. No separate executable installer is required for the documented source-based workflow. Review [SECURITY.md](SECURITY.md) for the program's access and security limitations. Run the test suite locally before use; independent security review has not been established.
+
+## Availability objectives
+
+Run a bounded observation window against explicitly authorized endpoints:
+
+```sh
+node bin/signalprobe.mjs targets.json --rounds 20 --interval-ms 1000 --availability 0.95 --p95-ms 250 --json
+```
+
+The report contains sampled availability, error budgets, longest failure runs, and successful-request latency percentiles. It exits 1 when a target misses an objective. See [measurement semantics and limitations](docs/slo.md).

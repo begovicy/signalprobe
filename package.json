@@ -1,6 +1,6 @@
 {
   "name": "@begovicy/signalprobe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Dependency-free HTTP health checks for services and CI.",
   "type": "module",
   "bin": {
@@ -17,6 +17,6 @@
     "bin",
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE", "SECURITY.md", "docs", "CHANGELOG.md"
   ]
 }
