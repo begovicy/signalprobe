@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/cover.png" width="100%" alt="signalprobe research project cover" />
-</p>
-
 # signalprobe
 
 **A small HTTP health-check CLI built for automation.**
@@ -50,8 +46,6 @@ node bin/signalprobe.mjs targets.json --rounds 20 --interval-ms 1000 --availabil
 
 The report contains sampled availability, error budgets, longest failure runs, and successful-request latency percentiles. It exits 1 when a target misses an objective. See [measurement semantics and limitations](docs/slo.md).
 
-## Actual command-line output
+## Example output
 
-![Captured output from a real execution of the CLI](assets/cli-preview.png)
-
-This image renders an excerpt of actual output, not a separate graphical interface. [Full captured output](assets/cli-output.txt) · [Reproduction script and example fixtures](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py). The capture uses public or fabricated example inputs; temporary directory paths are redacted.
+[Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
