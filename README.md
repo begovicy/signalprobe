@@ -63,3 +63,7 @@ The report contains sampled availability, error budgets, longest failure runs, a
 ### Additional analysis
 
 Window reports now include failureEpisodes, recoveredEpisodes, trailingFailures and worstFailureEpisode (one-based inclusive sample indices; earliest tie wins). A recovered episode is followed by a successful observed sample, not proof of continuous uptime.
+
+### Additional analysis
+
+Use --trend-size N with observation mode to report overlapping complete N-sample windows with availability, successful-response p95 and objective status. Sample indices are one-based. Windows are not independent, and observed fractions do not establish continuous uptime. Trend work is capped; no additional network requests are made for this analysis.

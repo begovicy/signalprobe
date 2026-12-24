@@ -37,12 +37,23 @@ export function summarizeWindow(samples,{availability=0.99,p95Ms=null}={}){
     objectives:{availability,p95Ms,availabilityPassed,latencyPassed},
     passed:availabilityPassed&&(latencyPassed!==false)};
 }
-export async function observe(targets,{rounds=10,intervalMs=1000,availability=.99,p95Ms=null,...options}={}){
+export function windowTrend(samples,size,options={}){
+  if(!Array.isArray(samples)||samples.length>1000||!Number.isSafeInteger(size)||size<1||size>samples.length)throw new TypeError('Invalid trend size or sample count');
+  summarizeWindow(samples,options);
+  const results=[];
+  for(let i=0;i+size<=samples.length;i++){
+    const r=summarizeWindow(samples.slice(i,i+size),options);
+    results.push({firstSample:i+1,lastSample:i+size,availability:r.availability,p95Ms:r.successfulLatencyMs.p95,passed:r.passed});
+  }
+  return results;
+}
+export async function observe(targets,{rounds=10,intervalMs=1000,availability=.99,p95Ms=null,trendSize=null,...options}={}){
   if(!Number.isInteger(rounds)||rounds<1||rounds>1000)throw new TypeError('Invalid rounds');
   if(!Number.isInteger(intervalMs)||intervalMs<100||intervalMs>60000)throw new TypeError('Invalid interval');
   if(!Array.isArray(targets)||!targets.length||targets.length*rounds>10000)throw new TypeError('Maximum 10000 target-rounds');
   bounded(availability,0,1,'availability');
   if(p95Ms!==null)bounded(p95Ms,0,120000,'p95Ms');
+  if(trendSize!==null&&(!Number.isSafeInteger(trendSize)||trendSize<1||trendSize>rounds||targets.length*(rounds-trendSize+1)*trendSize>1000000))throw new TypeError('Invalid trend size or total trend work');
   const names=new Set();
   for(const t of targets){if(typeof t?.name!=='string'||!t.name.trim()||names.has(t.name))throw new TypeError('Target names must be unique');names.add(t.name);}
   const started=new Date().toISOString(),clock=performance.now();
@@ -53,7 +64,7 @@ export async function observe(targets,{rounds=10,intervalMs=1000,availability=.9
     const batch=await probeAll(targets,options);
     batch.results.forEach((r,j)=>histories[j].push({round:i+1,offsetMs,...r}));
   }
-  const results=targets.map((t,i)=>({name:t.name,...summarizeWindow(histories[i],{availability,p95Ms}),observations:histories[i]}));
+  const results=targets.map((t,i)=>({name:t.name,...summarizeWindow(histories[i],{availability,p95Ms}),observations:histories[i],...(trendSize===null?{}:{trend:windowTrend(histories[i],trendSize,{availability,p95Ms})})}));
   return {schema:1,started,finished:new Date().toISOString(),rounds,intervalMs,
     elapsedMs:Math.round(performance.now()-clock),results,ok:results.every(r=>r.passed)};
 }

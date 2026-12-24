@@ -65,14 +65,15 @@ def run(args,codes=(0,)):
 
 
 def main():
-    code="""import {summarizeWindow} from './src/slo.mjs';
+    code="""import {summarizeWindow,windowTrend} from './src/slo.mjs';
     const a=[true,true,false,false,true,true,false,false,false,true,true,true].map(ok=>({ok,ms:20}));
-    console.log(JSON.stringify(summarizeWindow(a,{availability:.9})));"""
+    console.log(JSON.stringify({...summarizeWindow(a,{availability:.9}),trend:windowTrend(a,4,{availability:.9})}));"""
     r=run(['node','--input-type=module','-e',code])
     assert r['failureEpisodes']==2 and r['recoveredEpisodes']==2
     render('Availability window','Synthetic observation sequence, not measured service uptime',[
      ('Observation summary',[('Samples',r['samples']),('Successes',r['successes']),('Failures',r['failures'])]),
      ('Failure episodes',[('Episodes',r['failureEpisodes']),('Recovered',r['recoveredEpisodes']),('Longest run',r['longestFailureRun'])]),
-     ('Error budget',[('Availability',f"{r['availability']:.1%}"),('Allowed failures',r['errorBudget']['allowedFailures']),('Objective','PASS' if r['passed'] else 'FAIL')])],
+     ('Error budget',[('Availability',f"{r['availability']:.1%}"),('Allowed failures',r['errorBudget']['allowedFailures']),('Objective','PASS' if r['passed'] else 'FAIL')]),
+     ('Rolling four-sample windows',[('Complete windows',len(r['trend'])),('Passing windows',sum(x['passed'] for x in r['trend'])),('Minimum availability',f"{min(x['availability'] for x in r['trend']):.1%}"),('Last window',f"{r['trend'][-1]['availability']:.1%}")])],
      'Actual summarizeWindow output / synthetic statuses / not a live monitoring claim')
 if __name__=='__main__':main()
